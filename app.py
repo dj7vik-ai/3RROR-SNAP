@@ -5,23 +5,32 @@ from PIL import Image
 # 1. App Design
 st.set_page_config(page_title="ErrorSnap", page_icon="🔧")
 st.title("🔧 ErrorSnap: Appliance Fixer")
-st.write("Take a picture of the error code on your broken appliance.")
+st.write("Take a picture or upload an image of the error code.")
 
-# 2. Get API key from Streamlit's secure server (No typing required!)
+# 2. Get API key from Streamlit's secure server
 try:
     api_key = st.secrets["GEMINI_API_KEY"]
 except KeyError:
     st.error("API Key not found in secrets. Please set it in Streamlit Cloud.")
     st.stop()
 
-# 3. Open Camera
-picture = st.camera_input("Take a photo of the error screen")
+# 3. Create Tabs for UI design
+tab1, tab2 = st.tabs(["📸 Take Picture", "📁 Upload Image"])
+
+with tab1:
+    camera_image = st.camera_input("Take a photo of the error screen")
+
+with tab2:
+    uploaded_image = st.file_uploader("Upload an image from your gallery", type=["jpg", "jpeg", "png"])
+
+# Logic to choose whichever image the user provided
+image_to_process = camera_image if camera_image else uploaded_image
 
 # 4. Core Logic
-if picture:
+if image_to_process:
     genai.configure(api_key=api_key)
     model = genai.GenerativeModel('gemini-2.5-flash')
-    img = Image.open(picture)
+    img = Image.open(image_to_process)
     
     prompt = """
     You are an expert appliance technician. Look at this image carefully. 
